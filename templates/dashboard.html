@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>IDS Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<h1 style="text-align:center;color:#22d3ee;">Adaptive IDS Dashboard</h1>
+
+<div style="display:flex;justify-content:center;margin-top:40px;">
+
+<div style="background:#1e293b;padding:30px;border-radius:10px;width:400px;text-align:center;">
+
+<h2>Intrusion Detection</h2>
+
+<form action="/detect" method="POST">
+
+<button type="submit">Run Detection</button>
+
+</form>
+
+<br>
+
+<a href="/logs" style="color:#22d3ee;">View Logs</a>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
