@@ -1,31 +1,41 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Adaptive IDS Login</title>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
-<body class="login-body">
+<body>
 
-<div class="login-container">
+<div class="container">
+<div class="card">
 
 <h1>Adaptive IDS</h1>
-<p>Intrusion Detection System</p>
+<p>Secure Login</p>
 
 <form method="POST">
 
-<input type="text" name="username" placeholder="Username" required>
+<div class="input-box">
+<i class="fa fa-user"></i>
+<input name="username" placeholder="Username">
+</div>
 
-<input type="password" name="password" placeholder="Password" required>
+<div class="input-box">
+<i class="fa fa-lock"></i>
+<input type="password" name="password" placeholder="Password">
+</div>
 
-<button type="submit">Login</button>
+<button>Login</button>
 
 </form>
 
+<a href="/signup">Create Account</a>
+
 {% if error %}
-<p style="color:red;">{{ error }}</p>
+<p class="error">{{error}}</p>
 {% endif %}
 
+</div>
 </div>
 
 </body>

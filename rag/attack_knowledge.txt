@@ -1,9 +1,9 @@
-Normal traffic means safe and expected network activity without malicious behavior.
+Normal traffic means safe network behavior.
 
-A Denial of Service (DOS) attack floods a network or server with excessive traffic, making services unavailable to legitimate users.
+DOS attack floods the system with traffic.
 
-A Probe attack scans networks and systems to discover open ports, vulnerabilities, and security weaknesses.
+Probe attack scans network vulnerabilities.
 
-A Remote to Local (R2L) attack occurs when an attacker tries to gain access to a local machine from a remote location without authorization.
+R2L attack tries remote access.
 
-A User to Root (U2R) attack happens when an attacker already has access to a system but attempts to gain root or administrator privileges.
+U2R attack tries to gain root privileges.

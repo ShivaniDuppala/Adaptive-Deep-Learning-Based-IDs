@@ -1,37 +1,58 @@
 <!DOCTYPE html>
 <html>
-
 <head>
 
-<title>IDS Dashboard</title>
-<link rel="stylesheet" href="/static/style.css">
+<title>Dashboard</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 </head>
 
 <body>
 
-<h1 style="text-align:center;color:#22d3ee;">Adaptive IDS Dashboard</h1>
+<div class="dashboard">
 
-<div style="display:flex;justify-content:center;margin-top:40px;">
+<h1>Adaptive IDS Dashboard</h1>
 
-<div style="background:#1e293b;padding:30px;border-radius:10px;width:400px;text-align:center;">
+<div class="cards">
 
-<h2>Intrusion Detection</h2>
+<div class="card-box">
+<h3>Total</h3>
+<p id="total">0</p>
+</div>
 
-<form action="/detect" method="POST">
+<div class="card-box">
+<h3>Attacks</h3>
+<p id="attacks">0</p>
+</div>
 
-<button type="submit">Run Detection</button>
-
-</form>
-
-<br>
-
-<a href="/logs" style="color:#22d3ee;">View Logs</a>
-
+<div class="card-box">
+<h3>Normal</h3>
+<p id="normal">0</p>
 </div>
 
 </div>
+
+<!-- 🔴 BUTTON (FIXED — NO FORM, SAME UI) -->
+<div class="btn-container">
+    <button type="button" onclick="manualDetect()" class="btn">
+        Run Detection
+    </button>
+</div>
+
+<!-- STATUS TEXT -->
+<h2 id="status">Monitoring...</h2>
+
+<!-- CHART -->
+<div class="chart-box">
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<!-- LOAD JS -->
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 
 </body>
-
 </html>

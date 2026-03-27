@@ -1,50 +1,194 @@
-body{
-margin:0;
-font-family:Arial;
-background:#0f172a;
-color:white;
+/* RESET */
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Segoe UI', sans-serif;
 }
 
-.login-body{
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
+/* BACKGROUND IMAGE */
+body {
+background: url('/static/bg.png') no-repeat center center fixed;
+background-size: cover;
+height: 100vh;
+color: white;
 }
 
-.login-container{
-background:#1e293b;
-padding:40px;
-border-radius:12px;
-width:320px;
-text-align:center;
-box-shadow:0px 0px 20px rgba(0,255,255,0.2);
+/* DARK OVERLAY */
+body::before {
+content: "";
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.7);
+z-index: 0;
 }
 
-.login-container h1{
-color:#22d3ee;
-margin-bottom:10px;
+/* ================= LOGIN / SIGNUP ================= */
+
+.container {
+position: relative;
+z-index: 2;
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
 }
 
-.login-container input{
-width:100%;
-padding:10px;
-margin:10px 0;
-border:none;
-border-radius:6px;
+/* GLASS CARD */
+.card {
+background: rgba(255,255,255,0.08);
+backdrop-filter: blur(15px);
+padding: 40px;
+width: 350px;
+border-radius: 15px;
+text-align: center;
+border: 1px solid rgba(255,255,255,0.2);
+box-shadow: 0 0 25px rgba(0,255,255,0.2);
 }
 
-.login-container button{
-width:100%;
-padding:10px;
-border:none;
-background:#22d3ee;
-color:black;
-font-weight:bold;
-border-radius:6px;
-cursor:pointer;
+/* TITLE */
+.card h1 {
+color: #22d3ee;
+margin-bottom: 10px;
 }
 
-.login-container button:hover{
-background:#06b6d4;
+.card p {
+color: #ccc;
+margin-bottom: 20px;
+}
+
+/* INPUT */
+.input-box {
+position: relative;
+margin: 15px 0;
+}
+
+.input-box input {
+width: 100%;
+padding: 12px 40px;
+border-radius: 8px;
+border: none;
+background: rgba(255,255,255,0.2);
+color: white;
+outline: none;
+}
+
+/* ICON */
+.input-box i {
+position: absolute;
+left: 10px;
+top: 50%;
+transform: translateY(-50%);
+color: #22d3ee;
+}
+
+/* BUTTON */
+button {
+width: 100%;
+padding: 12px;
+background: #22d3ee;
+border: none;
+border-radius: 8px;
+font-weight: bold;
+cursor: pointer;
+transition: 0.3s;
+}
+
+button:hover {
+background: #06b6d4;
+box-shadow: 0 0 10px #22d3ee;
+}
+
+/* LINKS */
+a {
+display: block;
+margin-top: 10px;
+color: #22d3ee;
+text-decoration: none;
+}
+
+/* ERROR */
+.error {
+color: red;
+margin-top: 10px;
+}
+
+/* ================= DASHBOARD ================= */
+
+.dashboard {
+position: relative;
+z-index: 2;
+max-width: 1000px;
+margin: auto;
+padding: 40px;
+text-align: center;
+}
+
+/* TITLE */
+.dashboard h1 {
+color: #22d3ee;
+margin-bottom: 30px;
+}
+
+/* CARDS */
+.cards {
+display: flex;
+justify-content: center;
+gap: 20px;
+flex-wrap: wrap;
+margin-bottom: 30px;
+}
+
+.card-box {
+background: rgba(255,255,255,0.08);
+padding: 20px;
+border-radius: 12px;
+width: 200px;
+box-shadow: 0 0 15px rgba(0,255,255,0.2);
+}
+
+.card-box h3 {
+font-size: 16px;
+}
+
+.card-box p {
+font-size: 22px;
+color: #22d3ee;
+margin-top: 10px;
+}
+
+/* BUTTON */
+.btn {
+    padding: 12px 30px;
+    background: #22d3ee;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+
+    width: auto;              /* FIX */
+    display: inline-block;    /* FIX */
+}
+
+.btn:hover {
+background: #06b6d4;
+}
+
+/* LOG LINK */
+.dashboard a {
+display: block;
+margin-top: 10px;
+color: #22d3ee;
+}
+
+/* CHART */
+.chart-box {
+margin-top: 40px;
+background: rgba(255,255,255,0.05);
+padding: 20px;
+border-radius: 12px;
+box-shadow: 0 0 15px rgba(0,255,255,0.1);
 }
