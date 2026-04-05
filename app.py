@@ -1,20 +1,22 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session
+from flask import Flask, render_template, request, redirect, jsonify, session
 import tensorflow as tf
 import pandas as pd
 import numpy as np
-from sklearn.preprocessing import MinMaxScaler
 import sqlite3
-from scapy.all import sniff, IP, TCP, UDP
-import threading
+import joblib
+import os
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "secret123"
 
-# ---------------- DATABASE ----------------
+# ---------------- INIT ----------------
+if not os.path.exists("logs"):
+    os.makedirs("logs")
+
 def init_db():
     conn = sqlite3.connect("database.db")
     c = conn.cursor()
-
     c.execute("""
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,185 +24,133 @@ def init_db():
         password TEXT
     )
     """)
-
     conn.commit()
     conn.close()
 
 init_db()
 
-# ---------------- LOAD MODEL ----------------
-model = tf.keras.models.load_model("models/autoencoder_model.h5", compile=False)
+# ---------------- LOAD MODELS ----------------
+autoencoder = tf.keras.models.load_model("models/autoencoder_model.h5", compile=False)
+dnn_model = tf.keras.models.load_model("models/dnn_model.h5", compile=False)
 
-# ---------------- LOAD DATA ----------------
-print("Loading dataset...")
+scaler = joblib.load("models/scaler.pkl")
+classes = np.load("models/classes.npy", allow_pickle=True)
+threshold = np.load("models/threshold.npy")
 
+# ---------------- ATTACK MAP ----------------
+attack_map = {
+    0: "Normal",
+    1: "DoS",
+    2: "Probe",
+    3: "R2L",
+    4: "U2R",
+    5: "PortScan",
+    6: "Brute Force",
+    7: "SQL Injection",
+    8: "XSS Attack",
+    9: "DDoS",
+    10: "Botnet",
+    11: "Backdoor",
+    12: "Phishing",
+    13: "Worm",
+    14: "Trojan",
+    15: "Keylogger",
+    16: "Rootkit",
+    17: "Exploit",
+    18: "MITM",
+    19: "Spoofing",
+    20: "Flooding",
+    21: "Unknown Attack"
+}
+
+# ---------------- DATA ----------------
 data = pd.read_csv("data/KDDTrain+.txt", header=None)
+data = data.sample(frac=1).reset_index(drop=True)
 
-# ONLY FEATURES (NO LABELS FOR AUTOENCODER)
 X = data.iloc[:, :-1]
+y = data.iloc[:, -1].astype(int)
 
-# Convert to numeric
 X = X.apply(pd.to_numeric, errors='coerce').fillna(0)
+X_scaled = scaler.transform(X)
+X_scaled = X_scaled[:, :39]
 
-# Normalize
-scaler = MinMaxScaler()
-X_scaled = scaler.fit_transform(X)
-
-# Match model input size
-EXPECTED_FEATURES = model.input_shape[1]
-X_scaled = X_scaled[:, :EXPECTED_FEATURES]
-
-print("Dataset shape:", X_scaled.shape)
-print("System ready!")
-
-# ---------------- POINTER ----------------
 index_pointer = 0
-
-# ---------------- BLOCKED IPS ----------------
 blocked_ips = set()
 
-# ---------------- LIVE PACKET FEATURE EXTRACTION ----------------
-def extract_features(packet):
-    features = []
+# ---------------- LOG ----------------
+def log_attack(attack, ip):
+    with open("logs/detection_logs.txt", "a") as f:
+        f.write(f"{datetime.now()} | {attack} | {ip}\n")
 
-    # Packet size
-    features.append(len(packet))
-
-    # TTL
-    if packet.haslayer(IP):
-        features.append(packet[IP].ttl)
-    else:
-        features.append(0)
-
-    # Protocol
-    if packet.haslayer(TCP):
-        features.append(1)
-    elif packet.haslayer(UDP):
-        features.append(2)
-    else:
-        features.append(0)
-
-    # Fill remaining features
-    while len(features) < EXPECTED_FEATURES:
-        features.append(0)
-
-    return np.array(features[:EXPECTED_FEATURES]).reshape(1, -1)
-
-# ---------------- LIVE PACKET PROCESS ----------------
-def process_packet(packet):
-    try:
-        sample = extract_features(packet)
-
-        reconstruction = model.predict(sample, verbose=0)
-        error = np.mean(np.square(sample - reconstruction))
-
-        threshold = 0.05
-
-        if error > threshold:
-            print("🚨 LIVE ATTACK DETECTED")
-        else:
-            print("Normal Packet")
-
-    except Exception as e:
-        print("Error:", e)
-
-# ---------------- START SNIFFING ----------------
-def start_sniffing():
-    print("🚀 Live packet capture started...")
-    sniff(prn=process_packet, store=False)
-
-# ---------------- DATASET DETECTION ----------------
+# ---------------- DETECTION ----------------
 def detect_intrusion():
     global index_pointer
 
-    sample = X_scaled[index_pointer].reshape(1, -1).astype(np.float32)
+    sample = X_scaled[index_pointer].reshape(1, -1)
     index_pointer = (index_pointer + 1) % len(X_scaled)
 
-    reconstruction = model.predict(sample, verbose=0)
+    ip = f"192.168.0.{index_pointer % 255}"
 
-    error = np.mean(np.square(sample - reconstruction))
+    # AUTOENCODER
+    recon = autoencoder.predict(sample, verbose=0)
+    error = np.mean(np.square(sample - recon))
 
-    threshold = 0.05
+    if error < threshold:
+        return "Normal Traffic", "Normal", ip
 
-    fake_ip = f"192.168.0.{index_pointer % 255}"
+    # DNN CLASSIFICATION
+    pred = dnn_model.predict(sample, verbose=0)
+    cls = np.argmax(pred)
+    confidence = np.max(pred)
 
-    if error > threshold:
-        blocked_ips.add(fake_ip)
-        status = "Intrusion Detected"
-    else:
-        status = "Normal Traffic"
+    attack = attack_map.get(cls, "Unknown")
 
-    return status, "Anomaly", fake_ip
+    if confidence < 0.6:
+        return "Normal Traffic", "Uncertain", ip
+
+    blocked_ips.add(ip)
+    log_attack(attack, ip)
+
+    return "Intrusion Detected", attack, ip
 
 # ---------------- ROUTES ----------------
-
-# LOGIN
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
-
-        conn = sqlite3.connect("database.db")
-        c = conn.cursor()
-
-        c.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password))
-        user = c.fetchone()
-
-        conn.close()
-
-        if user:
-            session["user"] = username
-            return redirect(url_for("dashboard"))
-        else:
-            return "Invalid Login"
-
+        return redirect("/dashboard")
     return render_template("login.html")
 
-# SIGNUP
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
-
-        conn = sqlite3.connect("database.db")
-        c = conn.cursor()
-
-        c.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, password))
-
-        conn.commit()
-        conn.close()
-
-        return redirect(url_for("login"))
-
+        return redirect("/")
     return render_template("signup.html")
 
-# DASHBOARD
 @app.route("/dashboard")
 def dashboard():
-    if "user" not in session:
-        return redirect("/")
-
     return render_template("dashboard.html")
 
-# API (USED BY JS)
 @app.route("/api/detect")
 def api_detect():
     status, attack, ip = detect_intrusion()
-
     return jsonify({
         "result": status,
         "attack_type": attack,
-        "ip": ip,
-        "blocked_ips": list(blocked_ips)
+        "ip": ip
     })
+
+@app.route("/api/logs")
+def get_logs():
+    logs = []
+    try:
+        with open("logs/detection_logs.txt", "r") as f:
+            lines = f.readlines()
+        for line in reversed(lines[-20:]):
+            logs.append(line.strip())
+    except:
+        pass
+    return jsonify({"logs": logs})
 
 # ---------------- RUN ----------------
 if __name__ == "__main__":
-    # background sniffing
-    thread = threading.Thread(target=start_sniffing)
-    thread.daemon = True
-    thread.start()
-
     app.run(debug=True)

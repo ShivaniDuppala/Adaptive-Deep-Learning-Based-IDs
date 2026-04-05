@@ -2,10 +2,10 @@
 <html>
 <head>
 
-<title>Dashboard</title>
+    <title>Adaptive IDS Dashboard</title>
 
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 </head>
 
@@ -13,45 +13,61 @@
 
 <div class="dashboard">
 
-<h1>Adaptive IDS Dashboard</h1>
+    <h1>Adaptive IDS Dashboard</h1>
 
-<div class="cards">
+    <!-- STATS -->
+    <div class="cards">
+        <div class="card-box">
+            <h3>Total</h3>
+            <p id="total">0</p>
+        </div>
 
-<div class="card-box">
-<h3>Total</h3>
-<p id="total">0</p>
+        <div class="card-box">
+            <h3>Attacks</h3>
+            <p id="attacks">0</p>
+        </div>
+
+        <div class="card-box">
+            <h3>Normal</h3>
+            <p id="normal">0</p>
+        </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div style="margin-top: 20px;">
+        <button onclick="startDetection()" class="btn">▶ Run Detection</button>
+        <button onclick="stopDetection()" class="btn">⏹ Stop Detection</button>
+    </div>
+
+    <!-- STATUS -->
+    <h2 id="status" style="margin-top: 20px;">System Monitoring...</h2>
+
+    <!-- BLOCKED -->
+    <p id="blocked" style="color: orange;"></p>
+
+    <!-- ALERT -->
+    <div id="alert-box" style="
+        display:none;
+        background: rgba(255,0,0,0.2);
+        padding:15px;
+        border-radius:10px;
+        margin-top:10px;
+    "></div>
+
+    <!-- CHART -->
+    <div class="chart-box">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <!-- LOGS -->
+    <div style="margin-top:30px; background:rgba(0,0,0,0.4); padding:15px; border-radius:10px;">
+        <h3>📜 Attack History</h3>
+        <div id="logs" style="max-height:200px; overflow-y:auto;">No logs yet...</div>
+    </div>
+
 </div>
 
-<div class="card-box">
-<h3>Attacks</h3>
-<p id="attacks">0</p>
-</div>
-
-<div class="card-box">
-<h3>Normal</h3>
-<p id="normal">0</p>
-</div>
-
-</div>
-
-<!-- 🔴 BUTTON (FIXED — NO FORM, SAME UI) -->
-<div class="btn-container">
-    <button type="button" onclick="manualDetect()" class="btn">
-        Run Detection
-    </button>
-</div>
-
-<!-- STATUS TEXT -->
-<h2 id="status">Monitoring...</h2>
-
-<!-- CHART -->
-<div class="chart-box">
-<canvas id="chart"></canvas>
-</div>
-
-</div>
-
-<!-- LOAD JS -->
+<!-- IMPORTANT: JS MUST BE HERE -->
 <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 
 </body>
